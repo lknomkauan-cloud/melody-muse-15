@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { GraduationCap, Music, Mail, Lock, Loader2 } from "lucide-react";
+import { Music, Mail, Lock, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { ALL_INSTRUMENTS } from "@/hooks/use-content-access";
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar ou criar conta — Solando" },
-      { name: "description", content: "Crie sua conta de aluno ou professor no Solando e acompanhe seus estudos musicais." },
+      { name: "description", content: "Crie sua conta de aluno no Solando e acompanhe seus estudos musicais." },
     ],
   }),
   component: AuthPage,
@@ -29,7 +29,6 @@ function AuthPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [loading, setLoading] = useState(false);
-  const [role, setRole] = useState<"student" | "teacher">("student");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,7 +71,7 @@ function AuthPage() {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { full_name: fullName, role },
+        data: { full_name: fullName },
       },
     });
     if (error) {
@@ -80,7 +79,7 @@ function AuthPage() {
       return toast.error(error.message);
     }
     // Se tem sessão imediata (sem confirmação), salvar instrumento no perfil
-    if (data.session && role === "student") {
+    if (data.session) {
       await supabase.from("profiles").upsert({
         id: data.session.user.id,
         full_name: fullName,
@@ -155,22 +154,6 @@ function AuthPage() {
 
             <TabsContent value="signup" className="mt-6 space-y-4">
               <form onSubmit={handleSignUp} className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Sou</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => setRole("student")}
-                      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-sm transition-all ${role === "student" ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"}`}>
-                      <GraduationCap className="h-5 w-5" />
-                      Aluno
-                    </button>
-                    <button type="button" onClick={() => setRole("teacher")}
-                      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-sm transition-all ${role === "teacher" ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"}`}>
-                      <Music className="h-5 w-5" />
-                      Professor
-                    </button>
-                  </div>
-                </div>
-                {role === "student" && (
                   <div className="space-y-2">
                     <Label htmlFor="signup-instrument">Instrumento que quer aprender</Label>
                     <select
@@ -183,9 +166,8 @@ function AuthPage() {
                         <option key={i.slug} value={i.slug}>{i.label}</option>
                       ))}
                     </select>
-                    <p className="text-xs text-muted-foreground">Após criar a conta, você escolhe um professor para desse instrumento.</p>
+                    <p className="text-xs text-muted-foreground">Após criar a conta, você escolhe um professor para desse instrumento. Contas de professor são liberadas pelo administrador.</p>
                   </div>
-                )}
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Nome completo</Label>
                   <Input id="signup-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Seu nome" required maxLength={100} />
@@ -205,7 +187,7 @@ function AuthPage() {
                   </div>
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : `Criar conta de ${role === "student" ? "aluno" : "professor"}`}
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Criar conta de aluno"}
                 </Button>
               </form>
             </TabsContent>

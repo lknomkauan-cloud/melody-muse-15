@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { SignJWT, importPKCS8 } from "jose";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const OWNER_EMAILS = new Set(["luan-kauan1@hotmail.com", "odamarasenganchidori@gmail.com"]);
 
 /**
  * Gera um token de acesso para a API do Firebase Cloud Messaging v1
@@ -44,13 +47,27 @@ async function getFcmAccessToken(clientEmail: string, privateKey: string) {
 }
 
 export const sendPushNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
-    title: z.string(),
-    body: z.string(),
+    title: z.string().min(1).max(200),
+    body: z.string().min(1).max(1000),
     tokens: z.array(z.string()).optional(),
     data: z.record(z.string()).optional(),
   }).parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    // Only admins (or the app owners) may broadcast push notifications.
+    const email = (context.claims as { email?: string } | undefined)?.email?.toLowerCase() ?? "";
+    if (!OWNER_EMAILS.has(email)) {
+      const { data: roleRow } = await context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (!roleRow) {
+        return { success: false, error: "Apenas administradores podem enviar notificações." };
+      }
+    }
     const FIREBASE_PROJECT_ID = process.env['FIREBASE_PROJECT_ID'];
     const FIREBASE_CLIENT_EMAIL = process.env['FIREBASE_CLIENT_EMAIL'];
     const FIREBASE_PRIVATE_KEY = process.env['FIREBASE_PRIVATE_KEY'];

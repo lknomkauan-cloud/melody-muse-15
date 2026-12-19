@@ -36,7 +36,7 @@ function slugMatchesAlias(slug: string, value: string): boolean {
 
 /**
  * Retorna se o usuário atual pode acessar o conteúdo daquele instrumento.
- * - Sem sessão / carregando: liberado (UI decide bloquear se preciso).
+ * - Sem sessão: bloqueado (lições exigem login).
  * - Admin ou professor: liberado.
  * - Aluno SEM professor vinculado: liberado (ainda escolhendo caminho).
  * - Aluno COM professor: só o instrumento do perfil + unlocked_instruments.
@@ -47,7 +47,8 @@ export function useContentAccess(instrumentSlug?: string) {
   const { user, role, isAdmin, profile, loading } = useAuth();
 
   if (!instrumentSlug) return { locked: false, ready: !loading };
-  if (loading || !user) return { locked: false, ready: !loading };
+  if (loading) return { locked: false, ready: false };
+  if (!user) return { locked: true, ready: true };
   if (OWNER_EMAILS.has(user.email?.toLowerCase() ?? "")) return { locked: false, ready: true };
   if (isAdmin || role === "teacher") return { locked: false, ready: true };
   if (!profile || !profile.teacher_id) return { locked: false, ready: true };

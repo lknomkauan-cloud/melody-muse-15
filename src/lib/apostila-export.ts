@@ -17,6 +17,44 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 }
 
+const BLOCKED_TAGS = new Set([
+  "script", "iframe", "object", "embed", "form", "input", "button",
+  "link", "meta", "base", "title", "frame", "frameset", "applet",
+  "audio", "video", "source", "track", "svg", "math",
+]);
+
+/**
+ * Sanitizes teacher-authored editor HTML before it is rendered in
+ * students' browsers: drops executable elements, event-handler
+ * attributes and javascript:/data: URLs.
+ */
+export function sanitizeHtml(html: string): string {
+  if (typeof document === "undefined") return escapeHtml(html);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const walk = (node: Element) => {
+    for (const child of Array.from(node.children)) {
+      if (BLOCKED_TAGS.has(child.tagName.toLowerCase())) {
+        child.remove();
+        continue;
+      }
+      for (const attr of Array.from(child.attributes)) {
+        const name = attr.name.toLowerCase();
+        const value = attr.value.trim().toLowerCase();
+        if (
+          name.startsWith("on") ||
+          ((name === "href" || name === "src" || name === "xlink:href" || name === "action") &&
+            (value.startsWith("javascript:") || value.startsWith("data:text/html") || value.startsWith("vbscript:")))
+        ) {
+          child.removeAttribute(attr.name);
+        }
+      }
+      walk(child);
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
 export function renderApostilaAsHtml(a: ApostilaLike): string {
   const header = `
     <h1 style="font-family:'Space Grotesk',sans-serif;font-size:28px;margin:0 0 8px;color:#111">${escapeHtml(a.title)}</h1>
@@ -24,7 +62,7 @@ export function renderApostilaAsHtml(a: ApostilaLike): string {
     <hr style="border:none;border-top:1px solid #ddd;margin:16px 0" />
   `;
   if (a.source === "editor") {
-    return header + `<div style="line-height:1.6">${a.content.html ?? ""}</div>`;
+    return header + `<div style="line-height:1.6">${sanitizeHtml(a.content.html ?? "")}</div>`;
   }
   if (a.source === "blocos") {
     const blocks = (a.content.blocks ?? []).map((b) => {

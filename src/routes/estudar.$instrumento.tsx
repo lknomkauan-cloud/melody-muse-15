@@ -161,8 +161,11 @@ function ApostilaPage() {
             <Layers className="h-8 w-8 text-muted-foreground" />
           </div>
           <h2 className="text-2xl font-bold">Conteúdo Restrito</h2>
-          <p className="mt-2 text-muted-foreground">Seu professor ainda não liberou este material de estudo para você. Continue praticando o que já foi passado!</p>
-          <Link to="/estudar" className="mt-6 inline-block text-primary hover:underline">Voltar para a biblioteca</Link>
+          <p className="mt-2 text-muted-foreground">Entre na sua conta para acessar as lições. Se já estiver logado, é porque seu professor ainda não liberou este material para você.</p>
+          <div className="mt-6 flex items-center justify-center gap-4">
+            <Link to="/auth" className="text-primary hover:underline">Entrar</Link>
+            <Link to="/estudar" className="text-primary hover:underline">Voltar para a biblioteca</Link>
+          </div>
         </div>
       </div>
     );
