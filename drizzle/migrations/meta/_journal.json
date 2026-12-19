@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797688287487,
+      "tag": "0000_apply_20261219122523_push_notifications_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797688316655,
+      "tag": "0001_apply_20261219134205_database_security_hardening",
+      "breakpoints": true
+    }
+  ]
+}
