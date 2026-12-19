@@ -94,6 +94,7 @@ function Header() {
     { to: "/quiz", label: "Quiz" },
     { to: "/escalas", label: "Escalas" },
     { to: "/acordes", label: "Acordes" },
+    { to: "/solos", label: "Solos" },
     { to: "/metronomo", label: "Metrônomo" },
     { to: "/afinador", label: "Afinador" },
     { to: "/mixagem", label: "Mixagem" },

@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SolosRouteImport } from './routes/solos'
 import { Route as RegenciaRouteImport } from './routes/regencia'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ProfessorRouteImport } from './routes/professor'
@@ -28,6 +29,11 @@ import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
 import { Route as EstudarInstrumentoRouteImport } from './routes/estudar.$instrumento'
 import { Route as ApostilasIdRouteImport } from './routes/apostilas.$id'
 
+const SolosRoute = SolosRouteImport.update({
+  id: '/solos',
+  path: '/solos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegenciaRoute = RegenciaRouteImport.update({
   id: '/regencia',
   path: '/regencia',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/professor': typeof ProfessorRoute
   '/quiz': typeof QuizRoute
   '/regencia': typeof RegenciaRoute
+  '/solos': typeof SolosRoute
   '/apostilas/$id': typeof ApostilasIdRoute
   '/estudar/$instrumento': typeof EstudarInstrumentoRoute
   '/sitemap/xml': typeof SitemapXmlRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/professor': typeof ProfessorRoute
   '/quiz': typeof QuizRoute
   '/regencia': typeof RegenciaRoute
+  '/solos': typeof SolosRoute
   '/apostilas/$id': typeof ApostilasIdRoute
   '/estudar/$instrumento': typeof EstudarInstrumentoRoute
   '/sitemap/xml': typeof SitemapXmlRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/professor': typeof ProfessorRoute
   '/quiz': typeof QuizRoute
   '/regencia': typeof RegenciaRoute
+  '/solos': typeof SolosRoute
   '/apostilas/$id': typeof ApostilasIdRoute
   '/estudar/$instrumento': typeof EstudarInstrumentoRoute
   '/sitemap/xml': typeof SitemapXmlRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/professor'
     | '/quiz'
     | '/regencia'
+    | '/solos'
     | '/apostilas/$id'
     | '/estudar/$instrumento'
     | '/sitemap/xml'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/professor'
     | '/quiz'
     | '/regencia'
+    | '/solos'
     | '/apostilas/$id'
     | '/estudar/$instrumento'
     | '/sitemap/xml'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/professor'
     | '/quiz'
     | '/regencia'
+    | '/solos'
     | '/apostilas/$id'
     | '/estudar/$instrumento'
     | '/sitemap/xml'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   ProfessorRoute: typeof ProfessorRoute
   QuizRoute: typeof QuizRoute
   RegenciaRoute: typeof RegenciaRoute
+  SolosRoute: typeof SolosRoute
   ApostilasIdRoute: typeof ApostilasIdRoute
   SitemapXmlRoute: typeof SitemapXmlRoute
   ApostilasIndexRoute: typeof ApostilasIndexRoute
@@ -265,6 +278,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/solos': {
+      id: '/solos'
+      path: '/solos'
+      fullPath: '/solos'
+      preLoaderRoute: typeof SolosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/regencia': {
       id: '/regencia'
       path: '/regencia'
@@ -420,6 +440,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfessorRoute: ProfessorRoute,
   QuizRoute: QuizRoute,
   RegenciaRoute: RegenciaRoute,
+  SolosRoute: SolosRoute,
   ApostilasIdRoute: ApostilasIdRoute,
   SitemapXmlRoute: SitemapXmlRoute,
   ApostilasIndexRoute: ApostilasIndexRoute,
