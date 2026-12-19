@@ -21,10 +21,13 @@ import { DawEngine, renderProjectWav } from "./daw/audio";
 ============================================================ */
 
 const FL = {
-  bg: "#19191d", panel: "#232329", panelAlt: "#2c2c33", inset: "#151518",
-  border: "#101013", line: "#3a3a44", text: "#ececf0", dim: "#9d9daa",
-  accent: "#f59f2b", accent2: "#4ea3ff", green: "#54d86b", red: "#e05555",
+  bg: "#141419", panel: "#23232b", panelAlt: "#2e2e38", inset: "#101014",
+  border: "rgba(255,255,255,.07)", line: "#3d3d4a", text: "#f2f2f6", dim: "#a7a7b8",
+  accent: "#ffa02e", accent2: "#54a8ff", green: "#4fe37a", red: "#ff5f57",
 };
+const grad = (c: string) => `linear-gradient(180deg, ${c} 0%, ${c}cc 55%, ${c}99 100%)`;
+const panelBg = "linear-gradient(180deg,#282832 0%,#202028 100%)";
+const insetBg = "linear-gradient(180deg,#0d0d11 0%,#15151b 100%)";
 const LS_KEY = "solando-daw-v2";
 type View = "rack" | "piano" | "playlist" | "mixer";
 
@@ -377,32 +380,58 @@ export default function FLStudio() {
   const h = historyRef.current;
 
   return (
-    <div ref={rootRef} className="overflow-hidden rounded-xl select-none"
-      style={{ background: FL.bg, border: `1px solid ${FL.border}`, color: FL.text,
-        boxShadow: "0 18px 50px rgba(0,0,0,.45)" }}>
+    <div ref={rootRef} className="daw-root overflow-hidden rounded-2xl select-none"
+      style={{ color: FL.text,
+        background: "radial-gradient(120% 90% at 50% -10%, #2b2b38 0%, #1a1a21 45%, #121218 100%)",
+        border: "1px solid rgba(255,255,255,.09)",
+        boxShadow: "0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08)" }}>
       <style>{`
+        .daw-root{font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+        .daw-root button{transition:transform .12s ease,box-shadow .18s ease,background-color .18s ease,opacity .18s ease,filter .18s ease}
+        .daw-root button:hover{filter:brightness(1.12)}
+        .daw-root button:active{transform:scale(.96)}
+        .daw-root button:focus-visible,.daw-root input:focus-visible,.daw-root select:focus-visible{outline:2px solid #ffa02e;outline-offset:2px}
+        .daw-scroll{scrollbar-width:thin;scrollbar-color:#454552 transparent}
         .daw-scroll::-webkit-scrollbar{height:8px;width:8px}
-        .daw-scroll::-webkit-scrollbar-thumb{background:#3f3f49;border-radius:4px}
-        .daw-scroll::-webkit-scrollbar-track{background:#151518}
-        input[type=range].daw-range{accent-color:#f59f2b}
+        .daw-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4c4c5c,#34343f);border-radius:99px}
+        .daw-scroll::-webkit-scrollbar-track{background:rgba(0,0,0,.25);border-radius:99px}
+        .daw-fade-x{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+        input[type=range].daw-range{-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer}
+        input[type=range].daw-range::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#ffa02e,#ff7a3c);box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
+        input[type=range].daw-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9c9d4 55%,#7d7d8c);border:1px solid rgba(0,0,0,.6);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+        input[type=range].daw-range::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#ffa02e,#ff7a3c)}
+        input[type=range].daw-range::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9c9d4 55%,#7d7d8c);border:1px solid rgba(0,0,0,.6)}
+        .daw-led{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-shadow:0 0 8px rgba(255,160,46,.75),0 0 22px rgba(255,140,0,.35)}
+        .daw-playing{animation:dawPulse 1.1s ease-in-out infinite}
+        @keyframes dawPulse{0%,100%{box-shadow:0 0 0 0 rgba(79,227,122,.45),0 6px 18px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 9px rgba(79,227,122,0),0 6px 18px rgba(0,0,0,.5)}}
+        .daw-meter-seg{background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,0,0,.6) 7px 9px)}
+        .daw-label{text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:800}
       `}</style>
 
       {/* ======= barra de projeto ======= */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2"
-        style={{ background: "#1e1e24", borderBottom: `1px solid ${FL.border}` }}>
-        <AudioLines className="h-5 w-5" style={{ color: FL.accent }} />
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4"
+        style={{ background: "linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0))",
+          borderBottom: `1px solid ${FL.border}` }}>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+          style={{ background: "linear-gradient(145deg,#ffb03a,#f07d1a)",
+            boxShadow: "0 4px 14px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.5)" }}>
+          <AudioLines className="h-5 w-5" style={{ color: "#2a1503" }} />
+        </span>
         <input value={project.name} aria-label="Nome do projeto"
           onChange={(e) => mutate((p) => ({ ...p, name: e.target.value }))}
-          className="min-w-0 flex-1 rounded px-2 py-1.5 text-sm font-bold outline-none sm:max-w-56"
-          style={{ background: FL.inset, color: FL.text }} />
+          className="min-w-0 flex-1 rounded-lg px-3 py-2 text-[15px] font-extrabold tracking-tight outline-none sm:max-w-60"
+          style={{ background: insetBg, color: FL.text, border: `1px solid ${FL.border}`,
+            boxShadow: "inset 0 2px 6px rgba(0,0,0,.55)" }} />
         <span className="hidden items-center gap-1 text-[11px] sm:flex" style={{ color: FL.dim }}>
           <Save className="h-3.5 w-3.5" /> {savedAt ? `salvo ${savedAt}` : "autosave ligado"}
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {DEMOS.map((d) => (
             <button key={d.label} onClick={() => loadProject(d.make(), `Demo ${d.label} carregada. Aperta o play!`)}
-              className="flex items-center gap-1 rounded px-2.5 py-1.5 text-xs font-semibold"
-              style={{ background: FL.panelAlt, color: FL.green }}>
+              className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
+              style={{ background: "linear-gradient(180deg,rgba(79,227,122,.22),rgba(79,227,122,.10))",
+                color: FL.green, border: "1px solid rgba(79,227,122,.35)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,.12)" }}>
               <Sparkles className="h-3.5 w-3.5" /> {d.label}
             </button>
           ))}
@@ -419,52 +448,78 @@ export default function FLStudio() {
             <Download className="h-4 w-4" />
           </IconBtn>
           <label title="Importar projeto (JSON)"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded"
-            style={{ background: FL.panelAlt, color: FL.dim }}>
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition hover:brightness-125"
+            style={{ background: panelBg, color: FL.dim, border: `1px solid ${FL.border}`,
+              boxShadow: "0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07)" }}>
             <Upload className="h-4 w-4" />
             <input type="file" accept=".json,application/json" className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
           </label>
           <button onClick={exportWav} disabled={exporting}
-            className="flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50"
-            style={{ background: FL.accent, color: "#241503" }}>
+            className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold disabled:opacity-50"
+            style={{ background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+              boxShadow: "0 4px 14px rgba(240,125,26,.4), inset 0 1px 0 rgba(255,255,255,.55)" }}>
             <FolderOpen className="h-3.5 w-3.5" /> {exporting ? "Renderizando…" : "Exportar WAV"}
           </button>
         </div>
       </div>
 
       {/* ======= transporte ======= */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5"
-        style={{ background: FL.panel, borderBottom: `1px solid ${FL.border}` }}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3 py-3 sm:px-4"
+        style={{ background: "linear-gradient(180deg,#2a2a34,#1f1f27)",
+          borderBottom: `1px solid ${FL.border}`,
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.06)" }}>
         <div className="flex items-center gap-1.5">
           <button onClick={() => (playing ? stop() : void start())} title="Play/Stop (espaço)"
-            className="flex h-11 w-11 items-center justify-center rounded-lg"
-            style={{ background: playing ? FL.green : FL.accent, color: "#1b1405" }}>
-            {playing ? <Square className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+            aria-label={playing ? "Parar" : "Tocar"}
+            className={`flex h-14 w-14 items-center justify-center rounded-full ${playing ? "daw-playing" : ""}`}
+            style={{ color: "#0e2412",
+              background: playing
+                ? "radial-gradient(circle at 35% 28%,#a8ffc0,#4fe37a 55%,#22b34c)"
+                : "radial-gradient(circle at 35% 28%,#8dffab,#35d465 55%,#1da344)",
+              boxShadow: "0 8px 22px rgba(53,212,101,.4), inset 0 2px 2px rgba(255,255,255,.65), inset 0 -4px 8px rgba(0,0,0,.25)",
+              border: "1px solid rgba(0,0,0,.35)" }}>
+            {playing ? <Square className="h-6 w-6 fill-current" /> : <Play className="ml-1 h-7 w-7 fill-current" />}
           </button>
           <button onClick={() => mutate((p) => ({ ...p, songMode: !p.songMode }), true)}
             title="Alternar Pattern / Song"
-            className="flex h-11 items-center gap-1 rounded-lg px-3 text-xs font-bold"
-            style={{ background: project.songMode ? FL.accent : FL.panelAlt,
-              color: project.songMode ? "#241503" : FL.dim }}>
-            <Repeat className="h-4 w-4" /> {project.songMode ? "SONG" : "PAT"}
+            className="flex h-11 items-center gap-1 rounded-full p-1 text-[11px] font-extrabold tracking-wider"
+            style={{ background: insetBg, border: `1px solid ${FL.border}`,
+              boxShadow: "inset 0 2px 6px rgba(0,0,0,.6)" }}>
+            <span className="rounded-full px-3 py-2 transition-all"
+              style={!project.songMode
+                ? { background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+                    boxShadow: "0 3px 10px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.5)" }
+                : { color: FL.dim }}>PAT</span>
+            <span className="flex items-center gap-1 rounded-full px-3 py-2 transition-all"
+              style={project.songMode
+                ? { background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+                    boxShadow: "0 3px 10px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.5)" }
+                : { color: FL.dim }}>
+              <Repeat className="h-3.5 w-3.5" /> SONG
+            </span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="rounded px-2 py-1" style={{ background: FL.inset }}>
-            <span className="mr-1 text-[10px] uppercase" style={{ color: FL.dim }}>BPM</span>
+          <div className="flex items-baseline gap-1.5 rounded-lg px-3 py-1.5"
+            style={{ background: "linear-gradient(180deg,#070708,#101014)",
+              border: "1px solid rgba(255,160,46,.25)",
+              boxShadow: "inset 0 2px 8px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.05)" }}>
             <input type="number" min={40} max={250} value={project.bpm} aria-label="BPM"
               onChange={(e) => mutate((p) => ({ ...p, bpm: clamp(Number(e.target.value) || 120, 40, 250) }))}
-              className="w-14 bg-transparent text-lg font-bold outline-none" style={{ color: FL.accent }} />
+              className="daw-led w-16 bg-transparent text-[26px] leading-none font-bold outline-none"
+              style={{ color: "#ffb03a" }} />
+            <span className="daw-label" style={{ color: "#8a6a3d" }}>BPM</span>
           </div>
           <input type="range" min={40} max={250} value={project.bpm} aria-label="BPM (slider)"
             onChange={(e) => mutate((p) => ({ ...p, bpm: Number(e.target.value) }))}
             className="daw-range w-24 sm:w-32" />
           <button onClick={tapTempo} title="Tap tempo: toque no ritmo"
-            className="flex items-center gap-1 rounded px-2 py-1.5 text-xs font-semibold"
-            style={{ background: FL.panelAlt, color: FL.dim }}>
-            <Timer className="h-3.5 w-3.5" /> TAP
+            className="flex h-10 items-center gap-1 rounded-lg px-3 text-xs font-extrabold tracking-wider"
+            style={{ background: panelBg, color: FL.text, border: `1px solid ${FL.border}`,
+              boxShadow: "0 3px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08)" }}>
+            <Timer className="h-4 w-4" style={{ color: FL.accent }} /> TAP
           </button>
         </div>
 
@@ -477,9 +532,11 @@ export default function FLStudio() {
         </label>
 
         <button onClick={() => mutate((p) => ({ ...p, metronome: !p.metronome }), true)}
-          className="rounded px-2.5 py-1.5 text-xs font-semibold"
-          style={{ background: project.metronome ? FL.accent2 : FL.panelAlt,
-            color: project.metronome ? "#0a1a2e" : FL.dim }}>
+          className="rounded-full px-3.5 py-2 text-xs font-extrabold"
+          style={project.metronome
+            ? { background: "linear-gradient(180deg,#7cc0ff,#3d8fe8)", color: "#071a30",
+                boxShadow: "0 4px 14px rgba(84,168,255,.45), inset 0 1px 0 rgba(255,255,255,.55)" }
+            : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
           Metrônomo
         </button>
 
@@ -492,10 +549,11 @@ export default function FLStudio() {
       </div>
 
       {/* ======= patterns + abas ======= */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2"
-        style={{ background: FL.panelAlt, borderBottom: `1px solid ${FL.border}` }}>
-        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: FL.dim }}>Patterns</span>
-        <div className="daw-scroll flex max-w-full items-center gap-1.5 overflow-x-auto pb-0.5">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4"
+        style={{ background: "linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.12))",
+          borderBottom: `1px solid ${FL.border}` }}>
+        <span className="daw-label" style={{ color: FL.dim }}>Patterns</span>
+        <div className="daw-scroll daw-fade-x flex max-w-full items-center gap-1.5 overflow-x-auto px-2 pb-0.5">
           {project.patterns.map((p) => (
             <PatternChip key={p.id} pattern={p} active={p.id === pattern.id}
               onSelect={() => mutate((proj) => ({ ...proj, currentPatternId: p.id }))}
@@ -520,8 +578,8 @@ export default function FLStudio() {
             p.currentPatternId = pat.id;
             return p;
           }, true)}
-          className="flex items-center gap-1 rounded px-2 py-1.5 text-xs font-semibold"
-          style={{ background: FL.panel, color: FL.accent }}>
+          className="flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold"
+          style={{ background: panelBg, color: FL.accent, border: `1px solid ${FL.border}` }}>
           <Plus className="h-3.5 w-3.5" /> Novo
         </button>
         <button onClick={() => mutate((p) => {
@@ -535,8 +593,8 @@ export default function FLStudio() {
             p.currentPatternId = copy.id;
             return p;
           }, true)}
-          className="flex items-center gap-1 rounded px-2 py-1.5 text-xs font-semibold"
-          style={{ background: FL.panel, color: FL.accent2 }}>
+          className="flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold"
+          style={{ background: panelBg, color: FL.accent2, border: `1px solid ${FL.border}` }}>
           <Copy className="h-3.5 w-3.5" /> Duplicar
         </button>
         <button onClick={() => mutate((p) => {
@@ -544,12 +602,14 @@ export default function FLStudio() {
             if (pat) p.channels.forEach((c) => { pat.steps[c.id] = emptySteps(); pat.notes[c.id] = []; });
             return p;
           }, true)}
-          className="flex items-center gap-1 rounded px-2 py-1.5 text-xs font-semibold"
-          style={{ background: FL.panel, color: FL.red }}>
+          className="flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold"
+          style={{ background: panelBg, color: FL.red, border: `1px solid ${FL.border}` }}>
           <Eraser className="h-3.5 w-3.5" /> Limpar
         </button>
 
-        <div className="ml-auto flex gap-1">
+        <div className="ml-auto flex gap-1 rounded-xl p-1"
+          style={{ background: insetBg, border: `1px solid ${FL.border}`,
+            boxShadow: "inset 0 2px 6px rgba(0,0,0,.55)" }}>
           {([
             ["rack", "Channel Rack", Grid3X3],
             ["piano", "Piano Roll", Music2],
@@ -557,9 +617,11 @@ export default function FLStudio() {
             ["mixer", "Mixer", Sliders],
           ] as Array<[View, string, typeof Grid3X3]>).map(([v, label, Icon]) => (
             <button key={v} onClick={() => setView(v)}
-              className="flex items-center gap-1.5 rounded px-3 py-2 text-xs font-bold"
-              style={{ background: view === v ? FL.accent : FL.panel,
-                color: view === v ? "#241503" : FL.dim }}>
+              className="flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-extrabold"
+              style={view === v
+                ? { background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+                    boxShadow: "0 4px 14px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.55)" }
+                : { color: FL.dim }}>
               <Icon className="h-4 w-4" />
               <span className="hidden md:inline">{label}</span>
             </button>
@@ -568,13 +630,15 @@ export default function FLStudio() {
       </div>
 
       {status && (
-        <div className="px-3 py-1.5 text-xs" style={{ background: "#20261c", color: "#b9e4b0" }}>
+        <div className="px-4 py-2 text-xs font-semibold"
+          style={{ background: "linear-gradient(90deg,rgba(79,227,122,.16),rgba(79,227,122,.04))",
+            color: "#b9f4c6", borderBottom: `1px solid ${FL.border}` }}>
           {status}
         </div>
       )}
 
       {/* ======= views ======= */}
-      <div className="p-2 sm:p-3">
+      <div className="p-2.5 sm:p-4">
         {view === "rack" && (
           <ChannelRack project={project} pattern={pattern} mutate={mutate}
             velocityMode={velocityMode} setVelocityMode={setVelocityMode}
@@ -602,7 +666,7 @@ export default function FLStudio() {
         )}
       </div>
 
-      <div className="px-3 pb-3 text-[11px]" style={{ color: FL.dim }}>
+      <div className="px-4 pb-4 text-[11px] leading-relaxed" style={{ color: FL.dim }}>
         Dicas: espaço = play/stop · teclas A–K tocam o canal selecionado · Ctrl+Z desfaz ·
         botão direito num step ajusta a velocidade · o projeto salva sozinho neste aparelho.
       </div>
@@ -633,8 +697,9 @@ function IconBtn({ children, title, onClick, disabled }: {
 }) {
   return (
     <button title={title} aria-label={title} onClick={onClick} disabled={disabled}
-      className="flex h-8 w-8 items-center justify-center rounded disabled:opacity-35"
-      style={{ background: FL.panelAlt, color: FL.dim }}>
+      className="flex h-9 w-9 items-center justify-center rounded-lg disabled:opacity-30"
+      style={{ background: panelBg, color: FL.dim, border: `1px solid ${FL.border}`,
+        boxShadow: "0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07)" }}>
       {children}
     </button>
   );
@@ -654,8 +719,8 @@ function PatternChip({ pattern, active, onSelect, onRename, onDelete }: {
             if (e.key === "Enter") { onRename(draft.trim() || pattern.name); setEditing(false); }
             if (e.key === "Escape") setEditing(false);
           }}
-          className="w-28 rounded px-2 py-1 text-xs outline-none"
-          style={{ background: FL.inset, color: FL.text }} />
+          className="w-28 rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none"
+          style={{ background: insetBg, color: FL.text, border: `1px solid ${FL.accent}` }} />
         <button onClick={() => { onRename(draft.trim() || pattern.name); setEditing(false); }}
           style={{ color: FL.green }}><Check className="h-4 w-4" /></button>
       </span>
@@ -665,17 +730,21 @@ function PatternChip({ pattern, active, onSelect, onRename, onDelete }: {
     <span className="flex shrink-0 items-center">
       <button onClick={onSelect} onDoubleClick={() => { setDraft(pattern.name); setEditing(true); }}
         title="Clique pra selecionar · duplo clique pra renomear"
-        className="rounded-l px-3 py-1.5 text-xs font-bold whitespace-nowrap"
-        style={{ background: active ? pattern.color : FL.panel, color: active ? "#1b1b1f" : FL.dim }}>
+        className="rounded-l-lg px-3.5 py-2 text-xs font-extrabold whitespace-nowrap"
+        style={active
+          ? { background: grad(pattern.color), color: "#17171d",
+              boxShadow: `0 4px 14px ${pattern.color}55, inset 0 1px 0 rgba(255,255,255,.55)` }
+          : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}`,
+              boxShadow: `inset 3px 0 0 ${pattern.color}` }}>
         {pattern.name}
       </button>
       <button onClick={() => { setDraft(pattern.name); setEditing(true); }} title="Renomear"
-        className="px-1 py-1.5" style={{ background: FL.panel, color: FL.dim }}>
+        className="px-1.5 py-2" style={{ background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
         <Pencil className="h-3 w-3" />
       </button>
       {onDelete && (
         <button onClick={onDelete} title="Excluir pattern"
-          className="rounded-r px-1.5 py-1.5" style={{ background: FL.panel, color: FL.dim }}>
+          className="rounded-r-lg px-2 py-2" style={{ background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
           <Trash2 className="h-3 w-3" />
         </button>
       )}
@@ -745,9 +814,11 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <button onClick={() => setVelocityMode(!velocityMode)}
-          className="rounded px-2.5 py-1.5 text-xs font-bold"
-          style={{ background: velocityMode ? FL.accent : FL.panelAlt,
-            color: velocityMode ? "#241503" : FL.dim }}>
+          className="rounded-full px-3.5 py-2 text-xs font-extrabold"
+          style={velocityMode
+            ? { background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+                boxShadow: "0 4px 14px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.55)" }
+            : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
           Velocity {velocityMode ? "ON" : "OFF"}
         </button>
         {velocityMode && (
@@ -759,27 +830,33 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
           </label>
         )}
         <div className="ml-auto flex flex-wrap gap-1.5">
-          <label className="flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold"
-            style={{ background: FL.panelAlt, color: FL.accent2 }}>
+          <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition hover:brightness-125"
+            style={{ background: panelBg, color: FL.accent2, border: `1px solid ${FL.border}` }}>
             <Upload className="h-3.5 w-3.5" /> Sample do aparelho
             <input type="file" accept="audio/*" className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) onImportSample(f); e.target.value = ""; }} />
           </label>
           <button onClick={onToggleRecording}
-            className="flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold"
-            style={{ background: recording ? FL.red : FL.panelAlt, color: recording ? "#fff" : FL.dim }}>
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold"
+            style={recording
+              ? { background: "linear-gradient(180deg,#ff7a70,#e83a30)", color: "#fff",
+                  boxShadow: "0 4px 16px rgba(255,95,87,.55)" }
+              : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
             <Mic className="h-3.5 w-3.5" /> {recording ? "Parar gravação" : "Gravar voz"}
           </button>
           <button onClick={() => setAddOpen(!addOpen)}
-            className="flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-bold"
-            style={{ background: FL.accent, color: "#241503" }}>
+            className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold"
+            style={{ background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+              boxShadow: "0 4px 14px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.55)" }}>
             <Plus className="h-3.5 w-3.5" /> Canal
           </button>
         </div>
       </div>
 
       {addOpen && (
-        <div className="mb-2 flex flex-wrap gap-1.5 rounded-lg p-2" style={{ background: FL.panel }}>
+        <div className="mb-2.5 flex flex-wrap gap-1.5 rounded-xl p-2.5"
+          style={{ background: panelBg, border: `1px solid ${FL.border}`,
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.35)" }}>
           {ADD_KINDS.map((kind) => (
             <button key={kind}
               onClick={() => mutate((p) => {
@@ -788,24 +865,30 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
                 p.patterns.forEach((pat) => { pat.steps[ch.id] = emptySteps(); pat.notes[ch.id] = []; });
                 return p;
               }, true)}
-              className="rounded px-2.5 py-1.5 text-xs font-semibold"
-              style={{ background: FL.panelAlt, color: FL.text }}>
+              className="rounded-lg px-3 py-2 text-xs font-bold"
+              style={{ background: "linear-gradient(180deg,#363642,#2a2a34)", color: FL.text,
+                border: `1px solid ${FL.border}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
               + {KIND_LABELS[kind]}
             </button>
           ))}
         </div>
       )}
 
-      <div className="daw-scroll overflow-x-auto rounded-lg" style={{ background: FL.panel }}>
-        <div className="min-w-[760px] p-2">
+      <div className="daw-scroll overflow-x-auto rounded-2xl"
+        style={{ background: "linear-gradient(180deg,#26262f,#1c1c23)",
+          border: `1px solid ${FL.border}`,
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -18px 30px rgba(0,0,0,.25), 0 14px 30px rgba(0,0,0,.35)" }}>
+        <div className="min-w-[800px] p-2.5">
           {/* régua de passos + playhead */}
-          <div className="relative mb-1 flex items-center gap-2 pl-[248px]">
+          <div className="relative mb-1.5 flex items-center gap-1 pl-[256px]">
             {Array.from({ length: STEPS }, (_, s) => (
-              <div key={s} className="relative flex-1 text-center text-[10px] font-bold"
-                style={{ color: s % 4 === 0 ? FL.accent : FL.dim }}>
+              <div key={s} className="relative flex-1 pb-1.5 text-center text-[10px] font-extrabold"
+                style={{ color: s % 4 === 0 ? FL.accent : "#6d6d7d",
+                  marginLeft: s > 0 && s % 4 === 0 ? 10 : 0 }}>
                 {s + 1}
-                <span data-ph-col={s} className="pointer-events-none absolute inset-x-0 -bottom-1 h-1 rounded"
-                  style={{ background: FL.green, opacity: 0, transition: "opacity 60ms" }} />
+                <span data-ph-col={s} className="pointer-events-none absolute inset-x-1 bottom-0 h-[3px] rounded-full"
+                  style={{ background: FL.green, opacity: 0, transition: "opacity 60ms",
+                    boxShadow: `0 0 8px ${FL.green}` }} />
               </div>
             ))}
           </div>
@@ -815,40 +898,52 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
             const noteCount = pattern.notes[ch.id]?.length ?? 0;
             const selected = ch.id === selectedId;
             return (
-              <div key={ch.id} className="flex items-center gap-2 rounded-md px-1 py-1"
-                style={{ background: selected ? "#2a2a33" : "transparent",
-                  opacity: ch.mute ? 0.55 : 1 }}>
+              <div key={ch.id} className="flex items-center gap-2 rounded-xl px-1.5 py-1 transition-colors"
+                style={{ background: selected
+                    ? `linear-gradient(90deg, ${ch.color}26, rgba(255,255,255,.03) 55%, transparent)`
+                    : "transparent",
+                  boxShadow: selected ? `inset 0 0 0 1px ${ch.color}44` : undefined,
+                  opacity: ch.mute ? 0.5 : 1 }}>
                 <div className="flex w-[240px] shrink-0 items-center gap-1.5">
-                  <span className="h-8 w-1.5 shrink-0 rounded" style={{ background: ch.color }} />
+                  <span className="h-10 w-2 shrink-0 rounded-full"
+                    style={{ background: grad(ch.color), boxShadow: `0 0 10px ${ch.color}88` }} />
                   {editingId === ch.id ? (
                     <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)}
                       onBlur={() => { updateChannel(ch.id, { name: draft.trim() || ch.name }); setEditingId(null); }}
                       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-                      className="w-24 rounded px-1.5 py-1 text-xs outline-none"
-                      style={{ background: FL.inset, color: FL.text }} />
+                      className="w-24 rounded-lg px-2 py-2 text-xs font-bold outline-none"
+                      style={{ background: insetBg, color: FL.text, border: `1px solid ${ch.color}` }} />
                   ) : (
                     <button onClick={() => { onSelect(ch.id); onPreview(ch); }}
                       onDoubleClick={() => { setDraft(ch.name); setEditingId(ch.id); }}
                       title="Tocar pra ouvir · duplo clique renomeia"
-                      className="min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-xs font-bold"
-                      style={{ background: FL.inset, color: FL.text }}>
+                      className="min-w-0 flex-1 truncate rounded-lg px-2.5 py-2.5 text-left text-[13px] font-extrabold tracking-tight"
+                      style={{ background: `linear-gradient(180deg, ${ch.color}30, ${ch.color}14)`,
+                        color: FL.text, border: `1px solid ${ch.color}55`,
+                        boxShadow: "inset 0 1px 0 rgba(255,255,255,.10), 0 3px 8px rgba(0,0,0,.35)" }}>
                       {ch.name}
                       {noteCount > 0 && <span style={{ color: FL.accent }}> ♪{noteCount}</span>}
                     </button>
                   )}
                   <button title="Mute" onClick={() => updateChannel(ch.id, { mute: !ch.mute })}
-                    className="flex h-7 w-6 items-center justify-center rounded text-[10px] font-bold"
-                    style={{ background: ch.mute ? FL.red : FL.panelAlt, color: ch.mute ? "#fff" : FL.dim }}>
+                    className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold"
+                    style={ch.mute
+                      ? { background: "linear-gradient(180deg,#ff7a70,#e83a30)", color: "#fff",
+                          boxShadow: "0 0 12px rgba(255,95,87,.6)" }
+                      : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
                     M
                   </button>
                   <button title="Solo" onClick={() => updateChannel(ch.id, { solo: !ch.solo })}
-                    className="flex h-7 w-6 items-center justify-center rounded text-[10px] font-bold"
-                    style={{ background: ch.solo ? FL.green : FL.panelAlt, color: ch.solo ? "#10240f" : FL.dim }}>
+                    className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold"
+                    style={ch.solo
+                      ? { background: "linear-gradient(180deg,#8dffab,#35d465)", color: "#0e2412",
+                          boxShadow: "0 0 12px rgba(79,227,122,.6)" }
+                      : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
                     S
                   </button>
                   <button title="Piano Roll deste canal" onClick={() => onOpenPiano(ch.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded"
-                    style={{ background: FL.panelAlt, color: FL.accent2 }}>
+                    className="flex h-9 w-8 shrink-0 items-center justify-center rounded-lg"
+                    style={{ background: panelBg, color: FL.accent2, border: `1px solid ${FL.border}` }}>
                     <Music2 className="h-3.5 w-3.5" />
                   </button>
                   <button title="Remover canal"
@@ -857,8 +952,8 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
                       p.patterns.forEach((pat) => { delete pat.steps[ch.id]; delete pat.notes[ch.id]; });
                       return p;
                     }, true)}
-                    className="flex h-7 w-6 items-center justify-center rounded"
-                    style={{ background: FL.panelAlt, color: FL.dim }}>
+                    className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg"
+                    style={{ background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -869,15 +964,28 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
                       onClick={() => clickStep(ch, s)}
                       onContextMenu={(e) => { e.preventDefault(); cycleVelocity(ch, s); }}
                       title={`Passo ${s + 1}${vel > 0 ? ` · velocidade ${Math.round(vel * 100)}%` : ""}`}
-                      className="relative h-9 flex-1 overflow-hidden rounded"
+                      className="relative h-11 flex-1 overflow-hidden rounded-[10px]"
                       style={{
-                        background: vel > 0 ? ch.color : Math.floor(s / 4) % 2 ? "#34343e" : "#2b2b33",
-                        boxShadow: vel > 0 ? `0 0 8px ${ch.color}55` : "inset 0 1px 0 rgba(255,255,255,.05)",
+                        marginLeft: s > 0 && s % 4 === 0 ? 10 : 0,
+                        background: vel > 0
+                          ? `linear-gradient(180deg, ${ch.color} 0%, ${ch.color}d9 55%, ${ch.color}8c 100%)`
+                          : Math.floor(s / 4) % 2
+                            ? "linear-gradient(180deg,#3a3a46,#2e2e38)"
+                            : "linear-gradient(180deg,#32323d,#26262f)",
+                        border: vel > 0 ? `1px solid ${ch.color}` : "1px solid rgba(255,255,255,.06)",
+                        boxShadow: vel > 0
+                          ? `0 0 14px ${ch.color}66, inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 6px rgba(0,0,0,.28)`
+                          : "inset 0 2px 5px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)",
                       }}>
                       {vel > 0 && vel < 1 && (
                         <span className="absolute inset-x-0 bottom-0"
                           style={{ height: `${(1 - vel) * 100}%`, background: "rgba(0,0,0,.45)" }} />
                       )}
+                      <span data-ph-col={s}
+                        className="pointer-events-none absolute inset-0 rounded-[10px]"
+                        style={{ opacity: 0, transition: "opacity 60ms",
+                          background: "linear-gradient(180deg,rgba(140,255,170,.38),rgba(79,227,122,.16))",
+                          boxShadow: "inset 0 0 0 2px rgba(140,255,170,.85)" }} />
                     </button>
                   ))}
                 </div>
@@ -890,8 +998,9 @@ function ChannelRack({ project, pattern, mutate, velocityMode, setVelocityMode,
             const ch = project.channels.find((c) => c.id === selectedId);
             if (!ch) return null;
             return (
-              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-md px-3 py-2 text-xs"
-                style={{ background: FL.inset, color: FL.dim }}>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl px-3.5 py-2.5 text-xs"
+                style={{ background: insetBg, color: FL.dim, border: `1px solid ${FL.border}`,
+                  boxShadow: "inset 0 2px 8px rgba(0,0,0,.5)" }}>
                 <span className="font-bold" style={{ color: ch.color }}>{ch.name}</span>
                 <label className="flex items-center gap-2">Volume
                   <input type="range" min={0} max={1.25} step={0.01} value={ch.vol}
@@ -940,32 +1049,41 @@ function Playlist({ project, mutate, onSelectPattern }: {
           <span className="font-bold" style={{ color: FL.text }}>{bars}</span>
         </label>
         <button onClick={() => mutate((p) => ({ ...p, songMode: !p.songMode }), true)}
-          className="rounded px-2.5 py-1.5 font-bold"
-          style={{ background: project.songMode ? FL.accent : FL.panelAlt,
-            color: project.songMode ? "#241503" : FL.dim }}>
+          className="rounded-full px-3.5 py-2 font-extrabold"
+          style={project.songMode
+            ? { background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+                boxShadow: "0 4px 14px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.55)" }
+            : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
           {project.songMode ? "Tocando a SONG inteira" : "Tocando só o PATTERN — toque pra Song"}
         </button>
         <span>Toque numa célula pra ligar/desligar o pattern naquele compasso.</span>
       </div>
 
-      <div className="daw-scroll overflow-x-auto rounded-lg" style={{ background: FL.panel }}>
-        <div className="p-2" style={{ minWidth: 220 + bars * 44 }}>
+      <div className="daw-scroll overflow-x-auto rounded-2xl"
+        style={{ background: "linear-gradient(180deg,#26262f,#1c1c23)",
+          border: `1px solid ${FL.border}`,
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.07), 0 14px 30px rgba(0,0,0,.35)" }}>
+        <div className="p-2.5" style={{ minWidth: 220 + bars * 46 }}>
           <div className="relative mb-1 flex gap-1 pl-[212px]">
             {Array.from({ length: bars }, (_, b) => (
-              <div key={b} className="relative flex-1 text-center text-[10px] font-bold"
-                style={{ color: b % 4 === 0 ? FL.accent : FL.dim }}>
+              <div key={b} className="relative flex-1 pb-1.5 text-center text-[10px] font-extrabold"
+                style={{ color: b % 4 === 0 ? FL.accent : "#6d6d7d" }}>
                 {b + 1}
-                <span data-ph-bar={b} className="pointer-events-none absolute inset-x-0 -bottom-1 h-1 rounded"
-                  style={{ background: FL.green, opacity: 0, transition: "opacity 60ms" }} />
+                <span data-ph-bar={b} className="pointer-events-none absolute inset-x-1 bottom-0 h-[3px] rounded-full"
+                  style={{ background: FL.green, opacity: 0, transition: "opacity 60ms",
+                    boxShadow: `0 0 8px ${FL.green}` }} />
               </div>
             ))}
           </div>
           {project.patterns.map((pat) => (
             <div key={pat.id} className="flex items-center gap-1 py-0.5">
               <button onClick={() => onSelectPattern(pat.id)}
-                className="w-[204px] shrink-0 truncate rounded px-2 py-2 text-left text-xs font-bold"
-                style={{ background: pat.id === project.currentPatternId ? pat.color : FL.inset,
-                  color: pat.id === project.currentPatternId ? "#1b1b1f" : FL.text }}>
+                className="h-11 w-[204px] shrink-0 truncate rounded-lg px-3 text-left text-[13px] font-extrabold"
+                style={pat.id === project.currentPatternId
+                  ? { background: grad(pat.color), color: "#17171d",
+                      boxShadow: `0 4px 14px ${pat.color}55, inset 0 1px 0 rgba(255,255,255,.55)` }
+                  : { background: `linear-gradient(180deg, ${pat.color}2e, ${pat.color}12)`,
+                      color: FL.text, border: `1px solid ${pat.color}44` }}>
                 {pat.name}
               </button>
               {Array.from({ length: bars }, (_, b) => {
@@ -973,11 +1091,30 @@ function Playlist({ project, mutate, onSelectPattern }: {
                 return (
                   <button key={b} onClick={() => toggle(pat.id, b)}
                     title={`${pat.name} · compasso ${b + 1}`}
-                    className="h-9 flex-1 rounded"
+                    className="relative h-11 flex-1 overflow-hidden rounded-[9px]"
                     style={{
-                      background: on ? pat.color : b % 4 === 0 ? "#2e2e37" : "#282830",
-                      boxShadow: on ? `inset 0 -3px 0 rgba(0,0,0,.35), 0 0 8px ${pat.color}44` : undefined,
-                    }} />
+                      background: on
+                        ? `linear-gradient(180deg, ${pat.color} 0%, ${pat.color}c9 60%, ${pat.color}8c 100%)`
+                        : b % 4 === 0
+                          ? "linear-gradient(180deg,#33333f,#292933)"
+                          : "linear-gradient(180deg,#2c2c36,#23232b)",
+                      border: on ? `1px solid ${pat.color}` : "1px solid rgba(255,255,255,.05)",
+                      boxShadow: on
+                        ? `0 0 12px ${pat.color}55, inset 0 1px 0 rgba(255,255,255,.5), inset 0 -4px 7px rgba(0,0,0,.3)`
+                        : "inset 0 2px 5px rgba(0,0,0,.4)",
+                    }}>
+                    {on && (
+                      <span className="pointer-events-none absolute inset-x-1 top-1 truncate text-left text-[9px] font-extrabold tracking-wide"
+                        style={{ color: "rgba(20,20,26,.75)" }}>
+                        {pat.name}
+                      </span>
+                    )}
+                    <span data-ph-bar={b}
+                      className="pointer-events-none absolute inset-0 rounded-[9px]"
+                      style={{ opacity: 0, transition: "opacity 60ms",
+                        background: "linear-gradient(180deg,rgba(140,255,170,.35),rgba(79,227,122,.14))",
+                        boxShadow: "inset 0 0 0 2px rgba(140,255,170,.85)" }} />
+                  </button>
                 );
               })}
             </div>
@@ -1102,9 +1239,12 @@ function PianoRoll({ project, pattern, channel, mutate, onSelectChannel, onPrevi
         <div className="daw-scroll flex max-w-full gap-1 overflow-x-auto">
           {project.channels.filter((c) => MELODIC.includes(c.kind)).map((c) => (
             <button key={c.id} onClick={() => onSelectChannel(c.id)}
-              className="shrink-0 rounded px-2.5 py-1.5 font-bold"
-              style={{ background: c.id === channel.id ? c.color : FL.panelAlt,
-                color: c.id === channel.id ? "#1b1b1f" : FL.dim }}>
+              className="shrink-0 rounded-full px-3.5 py-2 font-extrabold"
+              style={c.id === channel.id
+                ? { background: grad(c.color), color: "#17171d",
+                    boxShadow: `0 4px 14px ${c.color}55, inset 0 1px 0 rgba(255,255,255,.55)` }
+                : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}`,
+                    boxShadow: `inset 3px 0 0 ${c.color}` }}>
               {c.name}
             </button>
           ))}
@@ -1112,40 +1252,49 @@ function PianoRoll({ project, pattern, channel, mutate, onSelectChannel, onPrevi
         <label className="flex items-center gap-1.5">
           Duração
           <button onClick={() => setNoteLen(clamp(noteLen - 1, 1, 16))}
-            className="h-7 w-7 rounded font-bold" style={{ background: FL.panelAlt, color: FL.text }}>−</button>
+            className="h-8 w-8 rounded-lg text-base font-extrabold"
+            style={{ background: panelBg, color: FL.text, border: `1px solid ${FL.border}` }}>−</button>
           <span className="w-14 text-center font-bold" style={{ color: FL.accent }}>
             {noteLen} passo{noteLen > 1 ? "s" : ""}
           </span>
           <button onClick={() => setNoteLen(clamp(noteLen + 1, 1, 16))}
-            className="h-7 w-7 rounded font-bold" style={{ background: FL.panelAlt, color: FL.text }}>+</button>
+            className="h-8 w-8 rounded-lg text-base font-extrabold"
+            style={{ background: panelBg, color: FL.text, border: `1px solid ${FL.border}` }}>+</button>
         </label>
         <label className="flex items-center gap-1.5">
           Tônica
           <select value={rootPc} onChange={(e) => setRootPc(Number(e.target.value))}
-            className="rounded px-1.5 py-1.5 outline-none"
-            style={{ background: FL.panelAlt, color: FL.text }}>
+            className="rounded-lg px-2 py-2 font-bold outline-none"
+            style={{ background: panelBg, color: FL.text, border: `1px solid ${FL.border}` }}>
             {["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].map((n, i) => (
               <option key={n} value={i}>{n}</option>
             ))}
           </select>
         </label>
         <button onClick={() => applyNotes(() => [])}
-          className="rounded px-2.5 py-1.5 font-semibold"
-          style={{ background: FL.panelAlt, color: FL.red }}>
+          className="rounded-lg px-3 py-2 font-bold"
+          style={{ background: panelBg, color: FL.red, border: `1px solid ${FL.border}` }}>
           Limpar notas
         </button>
         <span className="hidden lg:inline">Arraste pra desenhar · arraste a ponta da nota pra alongar · toque numa nota pra apagar.</span>
       </div>
 
-      <div className="overflow-hidden rounded-lg" style={{ background: FL.panel }}>
+      <div className="overflow-hidden rounded-2xl"
+        style={{ background: "linear-gradient(180deg,#26262f,#1a1a21)",
+          border: `1px solid ${FL.border}`,
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.07), 0 14px 30px rgba(0,0,0,.35)" }}>
         {/* régua */}
         <div className="relative flex" style={{ paddingLeft: 56 }}>
           {Array.from({ length: STEPS }, (_, s) => (
-            <div key={s} className="relative flex-1 py-1 text-center text-[10px] font-bold"
-              style={{ color: s % 4 === 0 ? FL.accent : FL.dim, background: FL.panelAlt }}>
+            <div key={s} className="relative flex-1 py-1.5 text-center text-[10px] font-extrabold"
+              style={{ color: s % 4 === 0 ? FL.accent : "#6d6d7d",
+                background: Math.floor(s / 4) % 2
+                  ? "linear-gradient(180deg,#33333f,#2a2a34)"
+                  : "linear-gradient(180deg,#2c2c36,#24242d)" }}>
               {s + 1}
-              <span data-ph-col={s} className="pointer-events-none absolute inset-x-0 bottom-0 h-1"
-                style={{ background: FL.green, opacity: 0, transition: "opacity 60ms" }} />
+              <span data-ph-col={s} className="pointer-events-none absolute inset-x-1 bottom-0.5 h-[3px] rounded-full"
+                style={{ background: FL.green, opacity: 0, transition: "opacity 60ms",
+                  boxShadow: `0 0 8px ${FL.green}` }} />
             </div>
           ))}
         </div>
@@ -1153,7 +1302,8 @@ function PianoRoll({ project, pattern, channel, mutate, onSelectChannel, onPrevi
         <div ref={scrollRef} className="daw-scroll relative max-h-[420px] overflow-y-auto">
           <div className="relative flex" style={{ height: rows.length * ROW_H }}>
             {/* teclado lateral */}
-            <div className="sticky left-0 z-10 w-14 shrink-0" style={{ background: FL.panelAlt }}>
+            <div className="sticky left-0 z-10 w-14 shrink-0"
+              style={{ background: "#1b1b21", boxShadow: "4px 0 10px rgba(0,0,0,.45)" }}>
               {rows.map((midi) => {
                 const black = isBlackKey(midi);
                 const isRoot = midi % 12 === rootPc;
@@ -1162,10 +1312,16 @@ function PianoRoll({ project, pattern, channel, mutate, onSelectChannel, onPrevi
                     className="flex w-full items-center justify-end pr-1.5 text-[9px] font-bold"
                     style={{
                       height: ROW_H,
-                      background: black ? "#17171b" : "#e8e8ec",
-                      color: black ? "#8a8a96" : "#33333c",
-                      borderBottom: "1px solid rgba(0,0,0,.25)",
-                      boxShadow: isRoot ? `inset -4px 0 0 ${FL.accent}` : undefined,
+                      width: black ? "68%" : "100%",
+                      background: black
+                        ? "linear-gradient(90deg,#3a3a44,#101014 70%)"
+                        : "linear-gradient(90deg,#ffffff,#e3e3ea 75%,#c9c9d4)",
+                      color: black ? "#9a9aa8" : "#33333c",
+                      borderBottom: "1px solid rgba(0,0,0,.3)",
+                      borderRadius: black ? "0 4px 4px 0" : "0 3px 3px 0",
+                      boxShadow: isRoot
+                        ? `inset -5px 0 0 ${FL.accent}, 2px 1px 4px rgba(0,0,0,.4)`
+                        : "2px 1px 3px rgba(0,0,0,.35)",
                     }}>
                     {midi % 12 === 0 ? midiName(midi) : ""}
                   </button>
@@ -1182,38 +1338,51 @@ function PianoRoll({ project, pattern, channel, mutate, onSelectChannel, onPrevi
                   style={{
                     top: (PR_TOP - midi) * ROW_H, height: ROW_H,
                     background: midi % 12 === rootPc
-                      ? "rgba(245,159,43,.10)"
-                      : isBlackKey(midi) ? "rgba(0,0,0,.28)" : "rgba(255,255,255,.015)",
+                      ? `linear-gradient(90deg, ${channel.color}30, ${channel.color}14)`
+                      : isBlackKey(midi) ? "rgba(0,0,0,.34)" : "rgba(255,255,255,.022)",
                     borderBottom: midi % 12 === 0
-                      ? "1px solid rgba(255,255,255,.14)" : "1px solid rgba(255,255,255,.04)",
+                      ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.045)",
                   }} />
+              ))}
+              {Array.from({ length: 4 }, (_, g) => (
+                <div key={`g${g}`} className="absolute top-0 bottom-0"
+                  style={{ left: `${g * 25}%`, width: "25%",
+                    background: g % 2 ? "rgba(255,255,255,.018)" : "transparent" }} />
               ))}
               {Array.from({ length: STEPS + 1 }, (_, s) => (
                 <div key={s} className="absolute top-0 bottom-0"
                   style={{
-                    left: `${(s / STEPS) * 100}%`, width: 1,
-                    background: s % 4 === 0 ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.05)",
+                    left: `${(s / STEPS) * 100}%`, width: s % 4 === 0 ? 2 : 1,
+                    background: s % 4 === 0 ? "rgba(255,255,255,.20)" : "rgba(255,255,255,.055)",
                   }} />
               ))}
               {/* playhead */}
               <div data-ph-line className="pointer-events-none absolute top-0 bottom-0 left-0 z-20"
                 style={{ width: `${100 / STEPS}%`, opacity: 0,
-                  background: "rgba(84,216,107,.13)",
-                  borderLeft: `2px solid ${FL.green}` }} />
+                  background: "linear-gradient(90deg,rgba(79,227,122,.30),rgba(79,227,122,.08))",
+                  borderLeft: `2px solid ${FL.green}`,
+                  boxShadow: `-2px 0 14px rgba(79,227,122,.55)` }} />
               {/* notas */}
               {notes.map((n) => (
                 <div key={`${n.step}:${n.midi}`}
-                  className="absolute z-10 rounded-[4px]"
+                  className="absolute z-10 overflow-hidden rounded-[6px]"
                   style={{
                     left: `calc(${(n.step / STEPS) * 100}% + 1px)`,
                     width: `calc(${(n.len / STEPS) * 100}% - 2px)`,
-                    top: (PR_TOP - n.midi) * ROW_H + 2,
-                    height: ROW_H - 4,
-                    background: `linear-gradient(180deg, ${channel.color}, ${channel.color}bb)`,
-                    boxShadow: "inset 0 1px 0 rgba(255,255,255,.45), 0 1px 3px rgba(0,0,0,.5)",
+                    top: (PR_TOP - n.midi) * ROW_H + 1.5,
+                    height: ROW_H - 3,
+                    background: `linear-gradient(180deg, ${channel.color} 0%, ${channel.color}d9 55%, ${channel.color}94 100%)`,
+                    border: `1px solid ${channel.color}`,
+                    boxShadow: `0 0 10px ${channel.color}66, inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 5px rgba(0,0,0,.3)`,
                   }}>
-                  <span className="absolute inset-y-0 right-0 w-2 cursor-ew-resize rounded-r-[4px]"
-                    style={{ background: "rgba(0,0,0,.28)" }} />
+                  {n.len >= 2 && (
+                    <span className="pointer-events-none absolute inset-y-0 left-1.5 flex items-center text-[9px] font-extrabold"
+                      style={{ color: "rgba(20,20,26,.8)" }}>
+                      {midiName(n.midi)}
+                    </span>
+                  )}
+                  <span className="absolute inset-y-0 right-0 w-2.5 cursor-ew-resize"
+                    style={{ background: "linear-gradient(90deg,transparent,rgba(0,0,0,.35))" }} />
                 </div>
               ))}
             </div>
@@ -1274,18 +1443,26 @@ function Mixer({ project, mutate, engineRef, ensureEngine }: {
         Fader, pan, EQ, distorção, delay e reverb por canal. Master com compressor + limiter.
         Toque no play pra ver os medidores.
       </p>
-      <div className="daw-scroll flex gap-2 overflow-x-auto pb-2">
+      <div className="daw-scroll daw-fade-x flex gap-2.5 overflow-x-auto px-2 pb-2.5 pt-1">
         {project.channels.map((ch) => (
-          <div key={ch.id} className="w-[132px] shrink-0 rounded-lg p-2"
-            style={{ background: FL.panel, borderTop: `3px solid ${ch.color}` }}>
-            <div className="truncate text-center text-xs font-bold" title={ch.name}>{ch.name}</div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded" style={{ background: FL.inset }}>
-              <div data-meter={ch.id} className="h-full w-full origin-left"
-                style={{ transform: "scaleX(0)", background: FL.green }} />
+          <div key={ch.id} className="w-[140px] shrink-0 rounded-2xl p-2.5"
+            style={{ background: "linear-gradient(180deg,#2b2b35,#1f1f27)",
+              border: `1px solid ${FL.border}`,
+              boxShadow: `inset 0 3px 0 ${ch.color}, inset 0 1px 0 rgba(255,255,255,.07), 0 12px 24px rgba(0,0,0,.35)` }}>
+            <div className="truncate rounded-lg px-2 py-1.5 text-center text-xs font-extrabold"
+              title={ch.name}
+              style={{ background: `linear-gradient(180deg, ${ch.color}33, ${ch.color}14)`,
+                border: `1px solid ${ch.color}44` }}>{ch.name}</div>
+            <div className="relative mt-2 h-2.5 overflow-hidden rounded-full"
+              style={{ background: insetBg, boxShadow: "inset 0 1px 4px rgba(0,0,0,.8)" }}>
+              <div data-meter={ch.id} className="h-full w-full origin-left rounded-full"
+                style={{ transform: "scaleX(0)", background: FL.green,
+                  boxShadow: "0 0 8px rgba(79,227,122,.7)" }} />
+              <div className="daw-meter-seg pointer-events-none absolute inset-0" />
             </div>
             <Fader value={ch.vol} max={1.25} color={ch.color}
               onChange={(v) => updateChannel(ch.id, { vol: v })} />
-            <div className="text-center text-[10px]" style={{ color: FL.dim }}>
+            <div className="daw-led text-center text-[11px] font-bold" style={{ color: ch.color }}>
               {Math.round(ch.vol * 100)}%
             </div>
             <label className="mt-1 block text-[10px]" style={{ color: FL.dim }}>
@@ -1296,13 +1473,19 @@ function Mixer({ project, mutate, engineRef, ensureEngine }: {
             </label>
             <div className="mt-1 flex gap-1">
               <button onClick={() => updateChannel(ch.id, { mute: !ch.mute })}
-                className="flex-1 rounded py-1 text-[10px] font-bold"
-                style={{ background: ch.mute ? FL.red : FL.panelAlt, color: ch.mute ? "#fff" : FL.dim }}>
+                className="flex-1 rounded-lg py-1.5 text-[10px] font-extrabold tracking-wider"
+                style={ch.mute
+                  ? { background: "linear-gradient(180deg,#ff7a70,#e83a30)", color: "#fff",
+                      boxShadow: "0 0 12px rgba(255,95,87,.6)" }
+                  : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
                 MUTE
               </button>
               <button onClick={() => updateChannel(ch.id, { solo: !ch.solo })}
-                className="flex-1 rounded py-1 text-[10px] font-bold"
-                style={{ background: ch.solo ? FL.green : FL.panelAlt, color: ch.solo ? "#10240f" : FL.dim }}>
+                className="flex-1 rounded-lg py-1.5 text-[10px] font-extrabold tracking-wider"
+                style={ch.solo
+                  ? { background: "linear-gradient(180deg,#8dffab,#35d465)", color: "#0e2412",
+                      boxShadow: "0 0 12px rgba(79,227,122,.6)" }
+                  : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
                 SOLO
               </button>
             </div>
@@ -1341,16 +1524,23 @@ function Mixer({ project, mutate, engineRef, ensureEngine }: {
         ))}
 
         {/* master */}
-        <div className="w-[132px] shrink-0 rounded-lg p-2"
-          style={{ background: "#26221a", borderTop: `3px solid ${FL.accent}` }}>
-          <div className="text-center text-xs font-bold" style={{ color: FL.accent }}>MASTER</div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded" style={{ background: FL.inset }}>
-            <div data-meter="master" className="h-full w-full origin-left"
-              style={{ transform: "scaleX(0)", background: FL.green }} />
+        <div className="w-[148px] shrink-0 rounded-2xl p-2.5"
+          style={{ background: "linear-gradient(180deg,#33291a,#241c11)",
+            border: "1px solid rgba(255,160,46,.4)",
+            boxShadow: `inset 0 3px 0 ${FL.accent}, 0 0 24px rgba(255,160,46,.18), 0 12px 24px rgba(0,0,0,.4)` }}>
+          <div className="rounded-lg px-2 py-1.5 text-center text-xs font-extrabold tracking-[.2em]"
+            style={{ color: "#ffb03a", background: "rgba(255,160,46,.12)",
+              border: "1px solid rgba(255,160,46,.35)" }}>MASTER</div>
+          <div className="relative mt-2 h-2.5 overflow-hidden rounded-full"
+            style={{ background: insetBg, boxShadow: "inset 0 1px 4px rgba(0,0,0,.8)" }}>
+            <div data-meter="master" className="h-full w-full origin-left rounded-full"
+              style={{ transform: "scaleX(0)", background: FL.green,
+                boxShadow: "0 0 8px rgba(79,227,122,.7)" }} />
+            <div className="daw-meter-seg pointer-events-none absolute inset-0" />
           </div>
           <Fader value={project.master} max={1} color={FL.accent}
             onChange={(v) => mutate((p) => ({ ...p, master: v }))} />
-          <div className="text-center text-[10px]" style={{ color: FL.dim }}>
+          <div className="daw-led text-center text-[11px] font-bold" style={{ color: "#ffb03a" }}>
             {Math.round(project.master * 100)}%
           </div>
           <p className="mt-2 text-center text-[10px] leading-relaxed" style={{ color: FL.dim }}>
@@ -1364,11 +1554,19 @@ function Mixer({ project, mutate, engineRef, ensureEngine }: {
 
 function FxToggle({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return (
-    <button onClick={onToggle}
-      className="flex w-full items-center justify-between rounded px-2 py-1 text-[11px] font-bold"
-      style={{ background: on ? FL.accent : FL.panelAlt, color: on ? "#241503" : FL.dim }}>
+    <button onClick={onToggle} aria-pressed={on}
+      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold"
+      style={on
+        ? { background: "linear-gradient(180deg,#ffb03a,#f07d1a)", color: "#2a1503",
+            boxShadow: "0 3px 10px rgba(240,125,26,.45), inset 0 1px 0 rgba(255,255,255,.55)" }
+        : { background: panelBg, color: FL.dim, border: `1px solid ${FL.border}` }}>
       {label}
-      <span>{on ? "ON" : "OFF"}</span>
+      <span className="flex items-center gap-1.5 text-[9px] tracking-widest">
+        <span className="h-2 w-2 rounded-full"
+          style={{ background: on ? "#2a1503" : "#55555f",
+            boxShadow: on ? "0 0 6px rgba(42,21,3,.8)" : "inset 0 1px 2px rgba(0,0,0,.6)" }} />
+        {on ? "ON" : "OFF"}
+      </span>
     </button>
   );
 }
@@ -1398,22 +1596,38 @@ function Fader({ value, max, color, onChange }: {
   };
   const ratio = clamp(value / max, 0, 1);
   return (
-    <div ref={ref} className="relative mx-auto mt-2 h-32 w-10 cursor-pointer touch-none rounded"
-      style={{ background: FL.inset }}
+    <div ref={ref} className="relative mx-auto mt-2.5 h-36 w-12 cursor-pointer touch-none rounded-xl"
+      style={{ background: insetBg, border: `1px solid ${FL.border}`,
+        boxShadow: "inset 0 3px 10px rgba(0,0,0,.65)" }}
       onPointerDown={(e) => {
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         setFromEvent(e);
       }}
       onPointerMove={(e) => { if (e.buttons > 0) setFromEvent(e); }}>
-      <div className="absolute inset-x-3 bottom-0 rounded-t"
-        style={{ height: `${ratio * 100}%`, background: `${color}55` }} />
-      <div className="absolute inset-x-1 h-3.5 rounded"
+      {[0, 25, 50, 75, 100].map((t) => (
+        <span key={t} className="absolute left-1.5 h-px w-2"
+          style={{ bottom: `${t}%`, background: "rgba(255,255,255,.28)" }} />
+      ))}
+      {[0, 25, 50, 75, 100].map((t) => (
+        <span key={`r${t}`} className="absolute right-1.5 h-px w-2"
+          style={{ bottom: `${t}%`, background: "rgba(255,255,255,.28)" }} />
+      ))}
+      <div className="absolute left-1/2 top-2 bottom-2 w-[6px] -translate-x-1/2 rounded-full"
+        style={{ background: "rgba(0,0,0,.75)", boxShadow: "inset 0 1px 3px rgba(0,0,0,.9)" }} />
+      <div className="absolute left-1/2 bottom-2 w-[6px] -translate-x-1/2 rounded-full"
+        style={{ height: `calc(${ratio * 100}% - ${ratio * 16}px)`,
+          background: `linear-gradient(180deg, ${color}, ${color}88)`,
+          boxShadow: `0 0 10px ${color}88` }} />
+      <div className="absolute inset-x-1 h-5 rounded-md"
         style={{
-          bottom: `calc(${ratio * 100}% - 7px)`,
-          background: "linear-gradient(180deg,#4a4a55,#2c2c33)",
-          borderTop: `2px solid ${color}`,
-          boxShadow: "0 2px 5px rgba(0,0,0,.6)",
-        }} />
+          bottom: `calc(${ratio * 100}% - ${ratio * 20}px)`,
+          background: "linear-gradient(180deg,#5a5a68 0%,#3a3a45 45%,#26262f 55%,#454552 100%)",
+          border: "1px solid rgba(0,0,0,.65)",
+          boxShadow: "0 4px 10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.35)",
+        }}>
+        <span className="absolute inset-x-1 top-1/2 h-[3px] -translate-y-1/2 rounded-full"
+          style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+      </div>
     </div>
   );
 }
