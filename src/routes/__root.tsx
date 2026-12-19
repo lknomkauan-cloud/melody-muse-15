@@ -7,7 +7,6 @@ import {
   useRouter,
   HeadContent,
   Scripts,
-  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import "@fontsource/space-grotesk/400.css";
 import "@fontsource/space-grotesk/500.css";
@@ -46,7 +45,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -95,7 +94,6 @@ function Header() {
     { to: "/quiz", label: "Quiz" },
     { to: "/escalas", label: "Escalas" },
     { to: "/acordes", label: "Acordes" },
-    { to: "/solos", label: "Solos" },
     { to: "/metronomo", label: "Metrônomo" },
     { to: "/afinador", label: "Afinador" },
     { to: "/mixagem", label: "Mixagem" },

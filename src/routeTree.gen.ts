@@ -9,89 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AcordesRouteImport } from './routes/acordes'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AfinadorRouteImport } from './routes/afinador'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ContaRouteImport } from './routes/conta'
-import { Route as EscalasRouteImport } from './routes/escalas'
-import { Route as EscolherProfessorRouteImport } from './routes/escolher-professor'
-import { Route as EstudarRouteImport } from './routes/estudar'
-import { Route as MetronomoRouteImport } from './routes/metronomo'
-import { Route as MixagemRouteImport } from './routes/mixagem'
-import { Route as ProfessorRouteImport } from './routes/professor'
-import { Route as QuizRouteImport } from './routes/quiz'
-import { Route as RegenciaRouteImport } from './routes/regencia'
 import { Route as SolosRouteImport } from './routes/solos'
+import { Route as RegenciaRouteImport } from './routes/regencia'
+import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as ProfessorRouteImport } from './routes/professor'
+import { Route as MixagemRouteImport } from './routes/mixagem'
+import { Route as MetronomoRouteImport } from './routes/metronomo'
+import { Route as EstudarRouteImport } from './routes/estudar'
+import { Route as EscolherProfessorRouteImport } from './routes/escolher-professor'
+import { Route as EscalasRouteImport } from './routes/escalas'
+import { Route as ContaRouteImport } from './routes/conta'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AfinadorRouteImport } from './routes/afinador'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AcordesRouteImport } from './routes/acordes'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApostilasIndexRouteImport } from './routes/apostilas.index'
-import { Route as ApostilasIdRouteImport } from './routes/apostilas.$id'
-import { Route as EstudarInstrumentoRouteImport } from './routes/estudar.$instrumento'
 import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
+import { Route as EstudarInstrumentoRouteImport } from './routes/estudar.$instrumento'
+import { Route as ApostilasIdRouteImport } from './routes/apostilas.$id'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcordesRoute = AcordesRouteImport.update({
-  id: '/acordes',
-  path: '/acordes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AfinadorRoute = AfinadorRouteImport.update({
-  id: '/afinador',
-  path: '/afinador',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContaRoute = ContaRouteImport.update({
-  id: '/conta',
-  path: '/conta',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EscalasRoute = EscalasRouteImport.update({
-  id: '/escalas',
-  path: '/escalas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EscolherProfessorRoute = EscolherProfessorRouteImport.update({
-  id: '/escolher-professor',
-  path: '/escolher-professor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EstudarRoute = EstudarRouteImport.update({
-  id: '/estudar',
-  path: '/estudar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MetronomoRoute = MetronomoRouteImport.update({
-  id: '/metronomo',
-  path: '/metronomo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MixagemRoute = MixagemRouteImport.update({
-  id: '/mixagem',
-  path: '/mixagem',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfessorRoute = ProfessorRouteImport.update({
-  id: '/professor',
-  path: '/professor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuizRoute = QuizRouteImport.update({
-  id: '/quiz',
-  path: '/quiz',
+const SolosRoute = SolosRouteImport.update({
+  id: '/solos',
+  path: '/solos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegenciaRoute = RegenciaRouteImport.update({
@@ -99,9 +39,69 @@ const RegenciaRoute = RegenciaRouteImport.update({
   path: '/regencia',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SolosRoute = SolosRouteImport.update({
-  id: '/solos',
-  path: '/solos',
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfessorRoute = ProfessorRouteImport.update({
+  id: '/professor',
+  path: '/professor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MixagemRoute = MixagemRouteImport.update({
+  id: '/mixagem',
+  path: '/mixagem',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MetronomoRoute = MetronomoRouteImport.update({
+  id: '/metronomo',
+  path: '/metronomo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstudarRoute = EstudarRouteImport.update({
+  id: '/estudar',
+  path: '/estudar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EscolherProfessorRoute = EscolherProfessorRouteImport.update({
+  id: '/escolher-professor',
+  path: '/escolher-professor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EscalasRoute = EscalasRouteImport.update({
+  id: '/escalas',
+  path: '/escalas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContaRoute = ContaRouteImport.update({
+  id: '/conta',
+  path: '/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AfinadorRoute = AfinadorRouteImport.update({
+  id: '/afinador',
+  path: '/afinador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcordesRoute = AcordesRouteImport.update({
+  id: '/acordes',
+  path: '/acordes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApostilasIndexRoute = ApostilasIndexRouteImport.update({
@@ -109,9 +109,9 @@ const ApostilasIndexRoute = ApostilasIndexRouteImport.update({
   path: '/apostilas/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApostilasIdRoute = ApostilasIdRouteImport.update({
-  id: '/apostilas/$id',
-  path: '/apostilas/$id',
+const SitemapXmlRoute = SitemapXmlRouteImport.update({
+  id: '/sitemap/xml',
+  path: '/sitemap/xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstudarInstrumentoRoute = EstudarInstrumentoRouteImport.update({
@@ -119,9 +119,9 @@ const EstudarInstrumentoRoute = EstudarInstrumentoRouteImport.update({
   path: '/$instrumento',
   getParentRoute: () => EstudarRoute,
 } as any)
-const SitemapXmlRoute = SitemapXmlRouteImport.update({
-  id: '/sitemap/xml',
-  path: '/sitemap/xml',
+const ApostilasIdRoute = ApostilasIdRouteImport.update({
+  id: '/apostilas/$id',
+  path: '/apostilas/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -278,95 +278,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/acordes': {
-      id: '/acordes'
-      path: '/acordes'
-      fullPath: '/acordes'
-      preLoaderRoute: typeof AcordesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/afinador': {
-      id: '/afinador'
-      path: '/afinador'
-      fullPath: '/afinador'
-      preLoaderRoute: typeof AfinadorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/conta': {
-      id: '/conta'
-      path: '/conta'
-      fullPath: '/conta'
-      preLoaderRoute: typeof ContaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/escalas': {
-      id: '/escalas'
-      path: '/escalas'
-      fullPath: '/escalas'
-      preLoaderRoute: typeof EscalasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/escolher-professor': {
-      id: '/escolher-professor'
-      path: '/escolher-professor'
-      fullPath: '/escolher-professor'
-      preLoaderRoute: typeof EscolherProfessorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/estudar': {
-      id: '/estudar'
-      path: '/estudar'
-      fullPath: '/estudar'
-      preLoaderRoute: typeof EstudarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/metronomo': {
-      id: '/metronomo'
-      path: '/metronomo'
-      fullPath: '/metronomo'
-      preLoaderRoute: typeof MetronomoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mixagem': {
-      id: '/mixagem'
-      path: '/mixagem'
-      fullPath: '/mixagem'
-      preLoaderRoute: typeof MixagemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/professor': {
-      id: '/professor'
-      path: '/professor'
-      fullPath: '/professor'
-      preLoaderRoute: typeof ProfessorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/quiz': {
-      id: '/quiz'
-      path: '/quiz'
-      fullPath: '/quiz'
-      preLoaderRoute: typeof QuizRouteImport
+    '/solos': {
+      id: '/solos'
+      path: '/solos'
+      fullPath: '/solos'
+      preLoaderRoute: typeof SolosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/regencia': {
@@ -376,11 +292,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegenciaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/solos': {
-      id: '/solos'
-      path: '/solos'
-      fullPath: '/solos'
-      preLoaderRoute: typeof SolosRouteImport
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/professor': {
+      id: '/professor'
+      path: '/professor'
+      fullPath: '/professor'
+      preLoaderRoute: typeof ProfessorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mixagem': {
+      id: '/mixagem'
+      path: '/mixagem'
+      fullPath: '/mixagem'
+      preLoaderRoute: typeof MixagemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/metronomo': {
+      id: '/metronomo'
+      path: '/metronomo'
+      fullPath: '/metronomo'
+      preLoaderRoute: typeof MetronomoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estudar': {
+      id: '/estudar'
+      path: '/estudar'
+      fullPath: '/estudar'
+      preLoaderRoute: typeof EstudarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/escolher-professor': {
+      id: '/escolher-professor'
+      path: '/escolher-professor'
+      fullPath: '/escolher-professor'
+      preLoaderRoute: typeof EscolherProfessorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/escalas': {
+      id: '/escalas'
+      path: '/escalas'
+      fullPath: '/escalas'
+      preLoaderRoute: typeof EscalasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conta': {
+      id: '/conta'
+      path: '/conta'
+      fullPath: '/conta'
+      preLoaderRoute: typeof ContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/afinador': {
+      id: '/afinador'
+      path: '/afinador'
+      fullPath: '/afinador'
+      preLoaderRoute: typeof AfinadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acordes': {
+      id: '/acordes'
+      path: '/acordes'
+      fullPath: '/acordes'
+      preLoaderRoute: typeof AcordesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apostilas/': {
@@ -390,11 +390,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApostilasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/apostilas/$id': {
-      id: '/apostilas/$id'
-      path: '/apostilas/$id'
-      fullPath: '/apostilas/$id'
-      preLoaderRoute: typeof ApostilasIdRouteImport
+    '/sitemap/xml': {
+      id: '/sitemap/xml'
+      path: '/sitemap/xml'
+      fullPath: '/sitemap/xml'
+      preLoaderRoute: typeof SitemapXmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estudar/$instrumento': {
@@ -404,11 +404,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstudarInstrumentoRouteImport
       parentRoute: typeof EstudarRoute
     }
-    '/sitemap/xml': {
-      id: '/sitemap/xml'
-      path: '/sitemap/xml'
-      fullPath: '/sitemap/xml'
-      preLoaderRoute: typeof SitemapXmlRouteImport
+    '/apostilas/$id': {
+      id: '/apostilas/$id'
+      path: '/apostilas/$id'
+      fullPath: '/apostilas/$id'
+      preLoaderRoute: typeof ApostilasIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
